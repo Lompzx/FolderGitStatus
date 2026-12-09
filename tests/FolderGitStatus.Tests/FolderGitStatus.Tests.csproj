@@ -14,6 +14,7 @@
     <Compile Include="..\..\src\FolderGitStatus\Git\GitOutput.cs" Link="Linked\GitOutput.cs" />
     <Compile Include="..\..\src\FolderGitStatus\Git\PathUtil.cs" Link="Linked\PathUtil.cs" />
     <Compile Include="..\..\src\FolderGitStatus\Git\StatusSnapshot.cs" Link="Linked\StatusSnapshot.cs" />
+    <Compile Include="..\..\src\FolderGitStatus\UnifiedSettings\ColorText.cs" Link="Linked\ColorText.cs" />
   </ItemGroup>
 
   <ItemGroup>

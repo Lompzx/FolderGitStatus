@@ -26,6 +26,7 @@ namespace FolderGitStatus
         public const uint OpenDiskFileId = 0x0106;
         public const uint OpenInFileExplorerId = 0x0107;
         public const uint CopyFullPathId = 0x0108;
+        public const uint ChooseColorId = 0x0109;
 
         public const uint FilesOnDiskContextMenu = 0x2000;
     }
@@ -92,6 +93,18 @@ namespace FolderGitStatus
             var copyPath = new OleMenuCommand(ExecuteCopyFullPath, new CommandID(PackageIds.CommandSet, (int)PackageIds.CopyFullPathId));
             copyPath.BeforeQueryStatus += QueryAnyDiskItem;
             commandService.AddCommand(copyPath);
+
+            // Run by the "Choose..." buttons of the colors in Tools > Options (UnifiedSettings\registration.json)
+            commandService.AddCommand(new OleMenuCommand(commands.ExecuteChooseColor, new CommandID(PackageIds.CommandSet, (int)PackageIds.ChooseColorId)));
+        }
+
+        private void ExecuteChooseColor(object sender, EventArgs e)
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+            if (e is OleMenuCmdEventArgs args && args.InValue is string moniker)
+            {
+                _options.UnifiedSettings?.ChooseColor(moniker);
+            }
         }
 
         private void QueryToggle(object sender, EventArgs e)

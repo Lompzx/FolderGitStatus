@@ -22,11 +22,17 @@ namespace FolderGitStatus
     }
 
     /// <summary>
-    /// Tools > Options > Folder Git Status > General.
+    /// The options of the extension. In Visual Studio 2026 they are shown by Unified Settings
+    /// (UnifiedSettings\registration.json, kept in step by <see cref="UnifiedSettingsBridge"/>);
+    /// elsewhere this page is Tools > Options > Folder Git Status > General.
     /// </summary>
     [Guid("19B2100C-84A4-436B-B1F8-FDB736D1862F")]
     public sealed class OptionsPage : DialogPage
     {
+        internal static readonly Color DefaultModifiedColor = Color.FromArgb(0xE5, 0x53, 0x4B);
+        internal static readonly Color DefaultAddedColor = Color.FromArgb(0x3F, 0xB9, 0x50);
+        internal static readonly Color DefaultConflictColor = Color.FromArgb(0xD2, 0x99, 0x22);
+
         [Category("General")]
         [DisplayName("Enabled")]
         [Description("Colors folders, projects and solution folders that contain Git changes.")]
@@ -67,17 +73,17 @@ namespace FolderGitStatus
         [Category("Colors")]
         [DisplayName("Modified")]
         [Description("Color for items that contain modified, deleted or renamed files.")]
-        public Color ModifiedColor { get; set; } = Color.FromArgb(0xE5, 0x53, 0x4B);
+        public Color ModifiedColor { get; set; } = DefaultModifiedColor;
 
         [Category("Colors")]
         [DisplayName("Added / untracked")]
         [Description("Color for items that contain only new files (added or untracked).")]
-        public Color AddedColor { get; set; } = Color.FromArgb(0x3F, 0xB9, 0x50);
+        public Color AddedColor { get; set; } = DefaultAddedColor;
 
         [Category("Colors")]
         [DisplayName("Conflict")]
         [Description("Color for items that contain files with merge conflicts.")]
-        public Color ConflictColor { get; set; } = Color.FromArgb(0xD2, 0x99, 0x22);
+        public Color ConflictColor { get; set; } = DefaultConflictColor;
 
         [Category("Colors")]
         [DisplayName("Committed changes opacity (%)")]
@@ -128,13 +134,31 @@ namespace FolderGitStatus
         public event EventHandler Applied;
 
         /// <summary>
+        /// Set when the options are kept in Unified Settings.
+        /// </summary>
+        internal UnifiedSettingsBridge UnifiedSettings { get; set; }
+
+        /// <summary>
         /// Saves a change made outside the dialog (e.g. by a toolbar button) and notifies like "OK" does.
         /// </summary>
         public void ApplyChanges()
         {
-            SaveSettingsToStorage();
-            Applied?.Invoke(this, EventArgs.Empty);
+            if (UnifiedSettings != null)
+            {
+                UnifiedSettings.Write();
+            }
+            else
+            {
+                SaveSettingsToStorage();
+            }
+
+            NotifyApplied();
         }
+
+        /// <summary>
+        /// Tells the extension the options changed (they are already in the page's properties).
+        /// </summary>
+        internal void NotifyApplied() => Applied?.Invoke(this, EventArgs.Empty);
 
         protected override void OnApply(PageApplyEventArgs e)
         {

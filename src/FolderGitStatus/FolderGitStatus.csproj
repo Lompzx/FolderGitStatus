@@ -5,7 +5,7 @@
     <RootNamespace>FolderGitStatus</RootNamespace>
     <AssemblyName>FolderGitStatus</AssemblyName>
     <LangVersion>latest</LangVersion>
-    <Version>1.6.0</Version>
+    <Version>1.7.0</Version>
 
     <VSSDKBuildToolsAutoSetup>true</VSSDKBuildToolsAutoSetup>
     <GeneratePkgDefFile>true</GeneratePkgDefFile>
@@ -27,6 +27,7 @@
     <VSCTCompile Include="FolderGitStatusPackage.vsct" ResourceName="Menus.ctmenu" />
     <Content Include="..\..\LICENSE" Link="LICENSE" IncludeInVSIX="true" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Resources\icon.png" IncludeInVSIX="true" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="UnifiedSettings\registration.json" IncludeInVSIX="true" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
@@ -37,6 +38,7 @@
     <Reference Include="System.Drawing" />
     <Reference Include="System.ComponentModel.Composition" />
     <Reference Include="System.Design" />
+    <Reference Include="System.Windows.Forms" />
   </ItemGroup>
 
   <ItemGroup>

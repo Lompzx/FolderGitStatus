@@ -95,7 +95,9 @@ The **Show Files on Disk** button on the Solution Explorer toolbar (also an opti
 
 ## Settings
 
-Under **Tools > Options > Folder Git Status > General**:
+In Visual Studio 2026 the options are in the new settings experience, under **Tools > Options > Folder Git Status** (General, Colors, Branch, Files on Disk and Advanced), and are saved in Visual Studio's `settings.json`. The first time, the values set on the previous options page are carried over. Colors are written as `#RRGGBB`, or picked with the **Choose...** button next to each one, which opens the Windows color picker.
+
+In Visual Studio 2022 they are under **Tools > Options > Folder Git Status > General**.
 
 | Option | Default | Description |
 |---|---|---|
@@ -158,6 +160,7 @@ GitHub Actions builds the VSIX and runs the tests on every push; pushing a `v*` 
 │   ├── Git/                    git status, file watching and per-folder propagation
 │   ├── SolutionExplorer/       Solution Explorer tree discovery, painting, badges and the Branch Changes filter
 │   ├── FilesOnDisk/            the Files on Disk node (attached collection of files and folders, context menu)
+│   ├── UnifiedSettings/        registration of the options in the Visual Studio 2026 settings, and their migration
 │   ├── Resources/              extension icon
 │   ├── Commands.cs             toolbar buttons, the Compare with commands and the Files on Disk menu
 │   ├── FolderGitStatusPackage.cs

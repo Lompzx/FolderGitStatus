@@ -102,6 +102,19 @@
         </Strings>
       </Button>
 
+      <!-- Not on any menu: run by the "Choose..." buttons of the colors in Tools > Options
+           (UnifiedSettings\registration.json), with the setting's moniker as the parameter -->
+      <Button guid="guidFolderGitStatusCmdSet" id="ChooseColorId" priority="0x0100" type="Button">
+        <Icon guid="ImageCatalogGuid" id="ColorPalette" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <CommandFlag>AllowParams</CommandFlag>
+        <Strings>
+          <ButtonText>Choose Color</ButtonText>
+          <CanonicalName>.FolderGitStatus.ChooseColor</CanonicalName>
+          <LocCanonicalName>.FolderGitStatus.ChooseColor</LocCanonicalName>
+        </Strings>
+      </Button>
+
       <!-- Toggled by the HierarchyTreeFilterProvider registered for this command (BranchChangesFilterProvider) -->
       <Button guid="guidFolderGitStatusCmdSet" id="BranchChangesFilterId" priority="0x0500" type="Button">
         <Parent guid="guidSHLMainMenu" id="IDG_VS_TOOLBAR_PROJWIN_FILTERS" />
@@ -184,6 +197,7 @@
       <IDSymbol name="OpenDiskFileId" value="0x0106" />
       <IDSymbol name="OpenInFileExplorerId" value="0x0107" />
       <IDSymbol name="CopyFullPathId" value="0x0108" />
+      <IDSymbol name="ChooseColorId" value="0x0109" />
       <IDSymbol name="FilesOnDiskOpenGroup" value="0x1002" />
       <IDSymbol name="FilesOnDiskCompareGroup" value="0x1003" />
       <IDSymbol name="FilesOnDiskContextMenu" value="0x2000" />

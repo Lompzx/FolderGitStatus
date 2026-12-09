@@ -15,7 +15,8 @@ namespace FolderGitStatus
     [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
     [ProvideAutoLoad(UIContextGuids80.SolutionExists, PackageAutoLoadFlags.BackgroundLoad)]
     [ProvideAutoLoad(VSConstants.UICONTEXT.FolderOpened_string, PackageAutoLoadFlags.BackgroundLoad)]
-    [ProvideOptionPage(typeof(OptionsPage), "Folder Git Status", "General", 0, 0, true)]
+    [ProvideOptionPage(typeof(OptionsPage), "Folder Git Status", "General", 0, 0, true, IsInUnifiedSettings = true)]
+    [ProvideSettingsManifest(PackageRelativeManifestFile = @"UnifiedSettings\registration.json")]
     [ProvideMenuResource("Menus.ctmenu", 1)]
     [Guid(PackageGuidString)]
     public sealed class FolderGitStatusPackage : AsyncPackage, IVsWindowFrameEvents, IVsInfoBarUIEvents
@@ -28,6 +29,7 @@ namespace FolderGitStatus
         private static GitStatusService _sharedGit;
 
         private GitStatusService _git;
+        private UnifiedSettingsBridge _unifiedSettings;
         private SolutionExplorerDecorator _decorator;
         private uint _frameEventsCookie;
         private IVsUIShell7 _uiShell7;
@@ -58,6 +60,9 @@ namespace FolderGitStatus
 
             var options = (OptionsPage)GetDialogPage(typeof(OptionsPage));
             Log.Initialize(await GetServiceAsync(typeof(SVsOutputWindow)) as IVsOutputWindow, () => options.Diagnostics);
+
+            _unifiedSettings = await UnifiedSettingsBridge.CreateAsync(this, options, cancellationToken);
+            options.UnifiedSettings = _unifiedSettings;
 
             var sinceStartup = DateTime.Now - Process.GetCurrentProcess().StartTime;
             Log.Write($"Package loaded {sinceStartup.TotalSeconds:0}s after VS started " +
@@ -255,6 +260,7 @@ namespace FolderGitStatus
 #pragma warning restore VSTHRD010
                 }
 
+                _unifiedSettings?.Dispose();
                 _git?.Dispose();
                 _sharedGit = null;
             }

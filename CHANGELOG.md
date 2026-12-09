@@ -5,6 +5,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-09
+
+### Changed
+- In Visual Studio 2026 the options are in the new settings experience (**Tools > Options > Folder Git Status**, with the General, Colors, Branch, Files on Disk and Advanced groups) instead of the legacy options dialog, which showed the message "These settings haven't been migrated yet". The values set on the legacy page are carried over the first time. Colors are written as `#RRGGBB`, or picked with the **Choose...** button next to each one, which opens the Windows color picker as on the legacy page. Visual Studio 2022 keeps the legacy page.
+
 ## [1.6.0] - 2026-12-09
 
 ### Added

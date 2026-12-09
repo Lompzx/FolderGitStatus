@@ -1,0 +1,173 @@
+{
+  "$schema": "https://aka.ms/unified-settings-experience/registration/schema",
+  "categories": {
+    "folderGitStatus": {
+      "title": "Folder Git Status",
+      "description": "Colors the folders, projects and files that contain Git changes in Solution Explorer.",
+      "legacyOptionPageId": "19B2100C-84A4-436B-B1F8-FDB736D1862F"
+    },
+    "folderGitStatus.general": {
+      "title": "General",
+      "order": 0
+    },
+    "folderGitStatus.colors": {
+      "title": "Colors",
+      "order": 1
+    },
+    "folderGitStatus.branch": {
+      "title": "Branch",
+      "order": 2
+    },
+    "folderGitStatus.filesOnDisk": {
+      "title": "Files on Disk",
+      "order": 3
+    },
+    "folderGitStatus.advanced": {
+      "title": "Advanced",
+      "order": 4
+    }
+  },
+  "properties": {
+    "folderGitStatus.general.enabled": {
+      "title": "Enabled",
+      "description": "Colors folders, projects and solution folders that contain Git changes.",
+      "type": "boolean",
+      "default": true,
+      "order": 0
+    },
+    "folderGitStatus.general.colorizeFiles": {
+      "title": "Colorize files",
+      "description": "Also colors the names of changed files using the same scheme as folders (in addition to the native Visual Studio glyph).",
+      "type": "boolean",
+      "default": true,
+      "order": 1
+    },
+    "folderGitStatus.general.bold": {
+      "title": "Bold",
+      "description": "Shows items that contain changes in bold.",
+      "type": "boolean",
+      "default": false,
+      "order": 2
+    },
+    "folderGitStatus.general.badge": {
+      "title": "Badge",
+      "description": "Shows a badge after the name of changed items, so the status does not depend on the color alone. Letter: M (modified), A (added) or C (conflict). Count: the number of changed files inside each folder (files show the letter).",
+      "type": "string",
+      "enum": [ "None", "Letter", "Count" ],
+      "enumItemLabels": [ "None", "Letter (M, A, C)", "Count of changed files" ],
+      "default": "None",
+      "order": 3
+    },
+    "folderGitStatus.general.summaryTooltip": {
+      "title": "Summary tooltip",
+      "description": "Hovering a changed folder or file shows how many files are modified, new or in conflict, uncommitted and committed on the branch.",
+      "type": "boolean",
+      "default": true,
+      "order": 4
+    },
+    "folderGitStatus.general.italicStaged": {
+      "title": "Staged changes in italic",
+      "description": "Shows in italic the items whose changes are all staged (in the index), to tell them apart from changes not staged yet.",
+      "type": "boolean",
+      "default": false,
+      "order": 5
+    },
+    "folderGitStatus.general.dimIgnoredItems": {
+      "title": "Dim ignored items",
+      "description": "Shows the items ignored by Git (.gitignore) dimmed, e.g. local settings files or bin/obj with \"Show All Files\".",
+      "type": "boolean",
+      "default": false,
+      "order": 6
+    },
+    "folderGitStatus.colors.modified": {
+      "title": "Modified",
+      "description": "Color for items that contain modified, deleted or renamed files, as #RRGGBB, or picked with Choose.",
+      "type": "string",
+      "default": "#E5534B",
+      "order": 0,
+      "commands": [
+        { "vsct": { "text": "Choose...", "set": "0D3E4B8C-5B0A-4E3B-9F1C-7A2F6C1D8E41", "id": 265, "parameter": "folderGitStatus.colors.modified" } }
+      ]
+    },
+    "folderGitStatus.colors.added": {
+      "title": "Added / untracked",
+      "description": "Color for items that contain only new files (added or untracked), as #RRGGBB, or picked with Choose.",
+      "type": "string",
+      "default": "#3FB950",
+      "order": 1,
+      "commands": [
+        { "vsct": { "text": "Choose...", "set": "0D3E4B8C-5B0A-4E3B-9F1C-7A2F6C1D8E41", "id": 265, "parameter": "folderGitStatus.colors.added" } }
+      ]
+    },
+    "folderGitStatus.colors.conflict": {
+      "title": "Conflict",
+      "description": "Color for items that contain files with merge conflicts, as #RRGGBB, or picked with Choose.",
+      "type": "string",
+      "default": "#D29922",
+      "order": 2,
+      "commands": [
+        { "vsct": { "text": "Choose...", "set": "0D3E4B8C-5B0A-4E3B-9F1C-7A2F6C1D8E41", "id": 265, "parameter": "folderGitStatus.colors.conflict" } }
+      ]
+    },
+    "folderGitStatus.colors.committedOpacity": {
+      "title": "Committed changes opacity (%)",
+      "description": "Opacity of the color for items whose changes are only in commits of the current branch (see \"Show branch changes\").",
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 100,
+      "default": 55,
+      "order": 3
+    },
+    "folderGitStatus.branch.showBranchChanges": {
+      "title": "Show branch changes",
+      "description": "Also colors the items changed by the commits of the current branch that are not in the base branch, in a lighter tone. Uncommitted changes keep the full color. Also available as a button on the Solution Explorer toolbar.",
+      "type": "boolean",
+      "default": false,
+      "order": 0
+    },
+    "folderGitStatus.branch.baseBranch": {
+      "title": "Base branch",
+      "description": "Branch to compare with, e.g. \"origin/main\" or \"develop\". Applies to every repository; where it does not exist, or when left empty, the remote's default branch (origin/HEAD) is used, or else origin/main, origin/master, main or master. A repository can set its own with \"git config foldergitstatus.baseBranch <branch>\", which takes precedence.",
+      "type": "string",
+      "default": "",
+      "order": 1
+    },
+    "folderGitStatus.filesOnDisk.showFilesOnDisk": {
+      "title": "Show files on disk",
+      "description": "Adds a \"Files on Disk\" node under the solution with the folders and files of the repository that contains it (or of the solution's folder), including those that are in no project, colored like the rest of the tree. Also available as a button on the Solution Explorer toolbar.",
+      "type": "boolean",
+      "default": false,
+      "order": 0
+    },
+    "folderGitStatus.advanced.gitExecutable": {
+      "title": "Git executable",
+      "description": "Path to git.exe. Use just \"git\" if it is on the PATH.",
+      "type": "string",
+      "default": "git",
+      "order": 0
+    },
+    "folderGitStatus.advanced.gitTimeoutSeconds": {
+      "title": "Git timeout (seconds)",
+      "description": "A git command that takes longer than this is stopped, so a stuck git does not stop the updates.",
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 600,
+      "default": 30,
+      "order": 1
+    },
+    "folderGitStatus.advanced.ignoredFolders": {
+      "title": "Ignored folders",
+      "description": "Folders whose changes do not trigger a refresh, separated by ';' (e.g. build output that changes all the time). They are still colored if Git reports changes in them.",
+      "type": "string",
+      "default": "bin;obj;.vs;node_modules",
+      "order": 2
+    },
+    "folderGitStatus.advanced.diagnosticLog": {
+      "title": "Diagnostic log",
+      "description": "Writes details to the \"Folder Git Status\" pane of the Output window and to %LOCALAPPDATA%\\FolderGitStatus\\log.txt.",
+      "type": "boolean",
+      "default": false,
+      "order": 3
+    }
+  }
+}
