@@ -6,6 +6,16 @@
   <Include href="KnownImageIds.vsct" />
 
   <Commands package="guidFolderGitStatusPackage">
+    <Menus>
+      <!-- Context menu of the "Files on Disk" items, shown by DiskItemControllers -->
+      <Menu guid="guidFolderGitStatusCmdSet" id="FilesOnDiskContextMenu" type="Context">
+        <Strings>
+          <ButtonText>Files on Disk</ButtonText>
+          <CommandName>Files on Disk</CommandName>
+        </Strings>
+      </Menu>
+    </Menus>
+
     <Groups>
       <!-- Solution Explorer toolbar -->
       <Group guid="guidFolderGitStatusCmdSet" id="SolutionExplorerToolbarGroup" priority="0x0100">
@@ -15,6 +25,14 @@
       <!-- Context menu of a file in Solution Explorer -->
       <Group guid="guidFolderGitStatusCmdSet" id="ItemContextGroup" priority="0x0600">
         <Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_ITEMNODE" />
+      </Group>
+
+      <Group guid="guidFolderGitStatusCmdSet" id="FilesOnDiskOpenGroup" priority="0x0100">
+        <Parent guid="guidFolderGitStatusCmdSet" id="FilesOnDiskContextMenu" />
+      </Group>
+
+      <Group guid="guidFolderGitStatusCmdSet" id="FilesOnDiskCompareGroup" priority="0x0200">
+        <Parent guid="guidFolderGitStatusCmdSet" id="FilesOnDiskContextMenu" />
       </Group>
     </Groups>
 
@@ -30,6 +48,57 @@
           <ToolTipText>Show Branch Changes</ToolTipText>
           <CanonicalName>.FolderGitStatus.ToggleBranchChanges</CanonicalName>
           <LocCanonicalName>.FolderGitStatus.ToggleBranchChanges</LocCanonicalName>
+        </Strings>
+      </Button>
+
+      <Button guid="guidFolderGitStatusCmdSet" id="ToggleFilesOnDiskId" priority="0x0110" type="Button">
+        <Parent guid="guidFolderGitStatusCmdSet" id="SolutionExplorerToolbarGroup" />
+        <Icon guid="ImageCatalogGuid" id="FolderOpened" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <Strings>
+          <ButtonText>Show Files on Disk</ButtonText>
+          <ToolTipText>Show Files on Disk: the folders and files of the repository under the solution, including those in no project</ToolTipText>
+          <CanonicalName>.FolderGitStatus.ToggleFilesOnDisk</CanonicalName>
+          <LocCanonicalName>.FolderGitStatus.ToggleFilesOnDisk</LocCanonicalName>
+        </Strings>
+      </Button>
+
+      <Button guid="guidFolderGitStatusCmdSet" id="OpenDiskFileId" priority="0x0100" type="Button">
+        <Parent guid="guidFolderGitStatusCmdSet" id="FilesOnDiskOpenGroup" />
+        <Icon guid="ImageCatalogGuid" id="Open" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Open</ButtonText>
+          <CanonicalName>.FolderGitStatus.FilesOnDisk.Open</CanonicalName>
+          <LocCanonicalName>.FolderGitStatus.FilesOnDisk.Open</LocCanonicalName>
+        </Strings>
+      </Button>
+
+      <Button guid="guidFolderGitStatusCmdSet" id="OpenInFileExplorerId" priority="0x0110" type="Button">
+        <Parent guid="guidFolderGitStatusCmdSet" id="FilesOnDiskOpenGroup" />
+        <Icon guid="ImageCatalogGuid" id="OpenFolder" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Open in File Explorer</ButtonText>
+          <CanonicalName>.FolderGitStatus.FilesOnDisk.OpenInFileExplorer</CanonicalName>
+          <LocCanonicalName>.FolderGitStatus.FilesOnDisk.OpenInFileExplorer</LocCanonicalName>
+        </Strings>
+      </Button>
+
+      <Button guid="guidFolderGitStatusCmdSet" id="CopyFullPathId" priority="0x0120" type="Button">
+        <Parent guid="guidFolderGitStatusCmdSet" id="FilesOnDiskOpenGroup" />
+        <Icon guid="ImageCatalogGuid" id="Copy" />
+        <CommandFlag>IconIsMoniker</CommandFlag>
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Copy Full Path</ButtonText>
+          <CanonicalName>.FolderGitStatus.FilesOnDisk.CopyFullPath</CanonicalName>
+          <LocCanonicalName>.FolderGitStatus.FilesOnDisk.CopyFullPath</LocCanonicalName>
         </Strings>
       </Button>
 
@@ -87,6 +156,19 @@
     </Buttons>
   </Commands>
 
+  <!-- The comparison commands also on the "Files on Disk" context menu -->
+  <CommandPlacements>
+    <CommandPlacement guid="guidFolderGitStatusCmdSet" id="CompareWithBaseId" priority="0x0100">
+      <Parent guid="guidFolderGitStatusCmdSet" id="FilesOnDiskCompareGroup" />
+    </CommandPlacement>
+    <CommandPlacement guid="guidFolderGitStatusCmdSet" id="CompareWithLastCommitId" priority="0x0110">
+      <Parent guid="guidFolderGitStatusCmdSet" id="FilesOnDiskCompareGroup" />
+    </CommandPlacement>
+    <CommandPlacement guid="guidFolderGitStatusCmdSet" id="CompareWithPreviousCommitId" priority="0x0120">
+      <Parent guid="guidFolderGitStatusCmdSet" id="FilesOnDiskCompareGroup" />
+    </CommandPlacement>
+  </CommandPlacements>
+
   <Symbols>
     <GuidSymbol name="guidFolderGitStatusPackage" value="{6BA26328-272B-41C6-8CED-BF383D5CCC6C}" />
 
@@ -98,6 +180,13 @@
       <IDSymbol name="CompareWithBaseId" value="0x0102" />
       <IDSymbol name="CompareWithLastCommitId" value="0x0103" />
       <IDSymbol name="CompareWithPreviousCommitId" value="0x0104" />
+      <IDSymbol name="ToggleFilesOnDiskId" value="0x0105" />
+      <IDSymbol name="OpenDiskFileId" value="0x0106" />
+      <IDSymbol name="OpenInFileExplorerId" value="0x0107" />
+      <IDSymbol name="CopyFullPathId" value="0x0108" />
+      <IDSymbol name="FilesOnDiskOpenGroup" value="0x1002" />
+      <IDSymbol name="FilesOnDiskCompareGroup" value="0x1003" />
+      <IDSymbol name="FilesOnDiskContextMenu" value="0x2000" />
     </GuidSymbol>
   </Symbols>
 </CommandTable>

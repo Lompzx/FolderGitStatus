@@ -5,6 +5,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-09
+
+### Added
+- **Files on Disk** node under the solution, turned on with the new **Show Files on Disk** button on the Solution Explorer toolbar (or the *Show files on disk* option). It shows the folders and files of the repository that contains the solution (or of the solution's folder, outside a repository) as they are on disk, including what is in no project, colored like the rest of the tree. Folders are read when expanded and follow files created, deleted or renamed. Double-click or Enter opens a file; the context menu has *Open*, *Open in File Explorer*, *Copy Full Path* and the *Compare with* commands.
+
 ## [1.5.0] - 2026-11-19
 
 ### Added

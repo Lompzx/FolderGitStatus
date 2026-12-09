@@ -64,13 +64,18 @@ namespace FolderGitStatus
                 $"(VS {Application.Current?.MainWindow?.GetType().Assembly.GetName().Version}). Log: {Log.FilePath}");
             Log.Write($"Options: Enabled={options.Enabled}, ColorizeFiles={options.ColorizeFiles}, Badge={options.Badge}, " +
                 $"ShowBranchChanges={options.ShowBranchChanges}, BaseBranch=\"{options.BaseBranch}\", DimIgnoredItems={options.DimIgnoredItems}, " +
-                $"ItalicStaged={options.ItalicStaged}, Diagnostics={options.Diagnostics}");
+                $"ItalicStaged={options.ItalicStaged}, ShowFilesOnDisk={options.ShowFilesOnDisk}, Diagnostics={options.Diagnostics}");
 
             GitProcess.Unavailable += OnGitUnavailable;
             GitProcess.Available += OnGitAvailable;
             _git = new GitStatusService(options);
             _sharedGit = _git;
-            options.Applied += (s, e) => _git.Refresh();
+            options.Applied += (s, e) =>
+            {
+                _git.Refresh();
+                FilesOnDiskState.Set(options.ShowFilesOnDisk);
+            };
+            FilesOnDiskState.Set(options.ShowFilesOnDisk);
             _decorator = new SolutionExplorerDecorator(_git, options, JoinableTaskFactory);
 
             await Commands.InitializeAsync(this, options, _git);
@@ -114,7 +119,12 @@ namespace FolderGitStatus
             }).Task.FileAndForget("FolderGitStatus/Probe");
         }
 
-        private void OnAfterCloseSolution(object sender, EventArgs e) => _git?.Reset();
+        private void OnAfterCloseSolution(object sender, EventArgs e)
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+            FilesOnDiskState.OnSolutionClosed();
+            _git?.Reset();
+        }
 
         private void OnAfterOpenSolution(object sender, OpenSolutionEventArgs e)
         {

@@ -341,7 +341,7 @@ namespace FolderGitStatus
 
         private bool IsSolutionExplorerItem(FrameworkElement container)
         {
-            if (ResolveHierarchyItem(container.DataContext) != null)
+            if (ResolveItem(container.DataContext) != null)
             {
                 return true;
             }
@@ -385,8 +385,9 @@ namespace FolderGitStatus
         {
             ThreadHelper.ThrowIfNotOnUIThread();
 
-            var item = ResolveHierarchyItem(container.DataContext);
-            var label = FindLabel(container, item);
+            var item = ResolveItem(container.DataContext);
+            var text = GetText(item);
+            var label = FindLabel(container, text);
             if (label == null)
             {
                 _noLabelCount++;
@@ -398,15 +399,17 @@ namespace FolderGitStatus
             {
                 try
                 {
-                    status = _resolver.GetStatus(item);
+                    status = item is DiskItem diskItem
+                        ? _git.GetStatus(diskItem.FullPath, _options.ColorizeFiles)
+                        : _resolver.GetStatus((IVsHierarchyItem)item);
                     if (!status.IsNone && _paintedCount++ < 10)
                     {
-                        Log.Debug($"Painting '{item.Text}' as {status}");
+                        Log.Debug($"Painting '{text}' as {status}");
                     }
                 }
                 catch (Exception ex)
                 {
-                    Log.Debug($"Failed to resolve '{item.Text}': {ex.Message}");
+                    Log.Debug($"Failed to resolve '{text}': {ex.Message}");
                 }
             }
 
@@ -582,19 +585,19 @@ namespace FolderGitStatus
         /// The name TextBlock is located by the item's text the first time and reused
         /// as long as the container's template stays the same.
         /// </summary>
-        private static TextBlock FindLabel(FrameworkElement container, IVsHierarchyItem item)
+        private static TextBlock FindLabel(FrameworkElement container, string text)
         {
             if (container.GetValue(LabelProperty) is TextBlock cached && cached.IsDescendantOf(container))
             {
                 return cached;
             }
 
-            if (item == null)
+            if (text == null)
             {
                 return null;
             }
 
-            var label = VisualTree.Descendants<TextBlock>(container).FirstOrDefault(t => string.Equals(t.Text, item.Text, StringComparison.Ordinal))
+            var label = VisualTree.Descendants<TextBlock>(container).FirstOrDefault(t => string.Equals(t.Text, text, StringComparison.Ordinal))
                 ?? VisualTree.Descendants<TextBlock>(container).FirstOrDefault(t => !string.IsNullOrEmpty(t.Text));
 
             if (label != null)
@@ -605,18 +608,29 @@ namespace FolderGitStatus
             return label;
         }
 
+        private static string GetText(object item)
+        {
+            switch (item)
+            {
+                case IVsHierarchyItem hierarchyItem: return hierarchyItem.Text;
+                case DiskItem diskItem: return diskItem.Text;
+                default: return null;
+            }
+        }
+
         /// <summary>
-        /// The DataContext arrives wrapped; in VS 2022/2026 the chain is
-        /// VirtualizingTreeView.TreeNode.Item → AggregateAttachedCollectionSource.SourceItem → IVsHierarchyItem.
+        /// The item behind a container: an IVsHierarchyItem, or a <see cref="DiskItem"/> of the
+        /// "Files on Disk" node. The DataContext arrives wrapped; in VS 2022/2026 the chain is
+        /// VirtualizingTreeView.TreeNode.Item → AggregateAttachedCollectionSource.SourceItem → item.
         /// </summary>
-        private IVsHierarchyItem ResolveHierarchyItem(object dataContext)
+        private object ResolveItem(object dataContext)
         {
             var value = dataContext;
             for (var level = 0; level < 4 && value != null; level++)
             {
-                if (value is IVsHierarchyItem item)
+                if (value is IVsHierarchyItem || value is DiskItem)
                 {
-                    return item;
+                    return value;
                 }
 
                 var type = value.GetType();

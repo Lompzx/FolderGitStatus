@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel.Design;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio;
@@ -21,12 +22,18 @@ namespace FolderGitStatus
         public const uint CompareWithBaseId = 0x0102;
         public const uint CompareWithLastCommitId = 0x0103;
         public const uint CompareWithPreviousCommitId = 0x0104;
+        public const uint ToggleFilesOnDiskId = 0x0105;
+        public const uint OpenDiskFileId = 0x0106;
+        public const uint OpenInFileExplorerId = 0x0107;
+        public const uint CopyFullPathId = 0x0108;
+
+        public const uint FilesOnDiskContextMenu = 0x2000;
     }
 
     /// <summary>
-    /// "Show Branch Changes" on the Solution Explorer toolbar, and the comparison commands on the
-    /// context menu of a file: with the base branch, with the last commit, and the changes of the
-    /// previous commit.
+    /// "Show Branch Changes" and "Show Files on Disk" on the Solution Explorer toolbar, the comparison
+    /// commands on the context menu of a file (with the base branch, with the last commit, and the
+    /// changes of the previous commit), and the context menu of the "Files on Disk" items.
     /// </summary>
     internal sealed class Commands
     {
@@ -69,6 +76,22 @@ namespace FolderGitStatus
             var previousCommit = new OleMenuCommand(commands.ExecuteCompareWithPreviousCommit, new CommandID(PackageIds.CommandSet, (int)PackageIds.CompareWithPreviousCommitId));
             previousCommit.BeforeQueryStatus += commands.QueryCompareWithPreviousCommit;
             commandService.AddCommand(previousCommit);
+
+            var filesOnDisk = new OleMenuCommand(commands.ExecuteToggleFilesOnDisk, new CommandID(PackageIds.CommandSet, (int)PackageIds.ToggleFilesOnDiskId));
+            filesOnDisk.BeforeQueryStatus += commands.QueryToggleFilesOnDisk;
+            commandService.AddCommand(filesOnDisk);
+
+            var open = new OleMenuCommand(ExecuteOpenDiskFile, new CommandID(PackageIds.CommandSet, (int)PackageIds.OpenDiskFileId));
+            open.BeforeQueryStatus += QueryOpenDiskFile;
+            commandService.AddCommand(open);
+
+            var explorer = new OleMenuCommand(ExecuteOpenInFileExplorer, new CommandID(PackageIds.CommandSet, (int)PackageIds.OpenInFileExplorerId));
+            explorer.BeforeQueryStatus += QuerySingleDiskItem;
+            commandService.AddCommand(explorer);
+
+            var copyPath = new OleMenuCommand(ExecuteCopyFullPath, new CommandID(PackageIds.CommandSet, (int)PackageIds.CopyFullPathId));
+            copyPath.BeforeQueryStatus += QueryAnyDiskItem;
+            commandService.AddCommand(copyPath);
         }
 
         private void QueryToggle(object sender, EventArgs e)
@@ -89,6 +112,80 @@ namespace FolderGitStatus
             Log.Write($"Show branch changes {(_options.ShowBranchChanges ? "on" : "off")} (toolbar)");
             _options.ApplyChanges();
         }
+
+        private void QueryToggleFilesOnDisk(object sender, EventArgs e)
+        {
+            var command = (OleMenuCommand)sender;
+            command.Checked = _options.ShowFilesOnDisk;
+        }
+
+        private void ExecuteToggleFilesOnDisk(object sender, EventArgs e)
+        {
+            _options.ShowFilesOnDisk = !_options.ShowFilesOnDisk;
+            _options.ApplyChanges();
+        }
+
+        #region Files on Disk context menu
+
+        private static void QueryOpenDiskFile(object sender, EventArgs e)
+        {
+            var command = (OleMenuCommand)sender;
+            command.Visible = command.Enabled = DiskItemControllers.ContextItems.Any(i => !i.IsFolder);
+        }
+
+        private static void ExecuteOpenDiskFile(object sender, EventArgs e)
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+            foreach (var item in DiskItemControllers.ContextItems.Where(i => !i.IsFolder))
+            {
+                DiskItemControllers.Open(item.FullPath);
+            }
+        }
+
+        private static void QuerySingleDiskItem(object sender, EventArgs e)
+        {
+            var command = (OleMenuCommand)sender;
+            command.Visible = command.Enabled = DiskItemControllers.ContextItems.Count == 1;
+        }
+
+        /// <summary>
+        /// A folder opens in File Explorer; a file opens its folder with the file selected.
+        /// </summary>
+        private static void ExecuteOpenInFileExplorer(object sender, EventArgs e)
+        {
+            var item = DiskItemControllers.ContextItems.FirstOrDefault();
+            if (item == null)
+            {
+                return;
+            }
+
+            var arguments = item.IsFolder ? $"\"{item.FullPath}\"" : $"/select,\"{item.FullPath}\"";
+            try
+            {
+                System.Diagnostics.Process.Start("explorer.exe", arguments)?.Dispose();
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException)
+            {
+                Log.Write($"Files on Disk: cannot open File Explorer for '{item.FullPath}': {ex.Message}");
+            }
+        }
+
+        private static void QueryAnyDiskItem(object sender, EventArgs e)
+        {
+            var command = (OleMenuCommand)sender;
+            command.Visible = command.Enabled = DiskItemControllers.ContextItems.Count > 0;
+        }
+
+        private static void ExecuteCopyFullPath(object sender, EventArgs e)
+        {
+            var paths = DiskItemControllers.ContextItems.Select(i => i.FullPath).ToList();
+            if (paths.Count > 0)
+            {
+                System.Windows.Clipboard.SetText(string.Join(Environment.NewLine, paths));
+            }
+        }
+
+        #endregion
 
         private void QueryCompareWithBase(object sender, EventArgs e)
         {
@@ -263,11 +360,20 @@ namespace FolderGitStatus
         }
 
         /// <summary>
-        /// Path of the single file selected in Solution Explorer, or null.
+        /// Path of the single file selected in Solution Explorer (or the "Files on Disk" file whose
+        /// context menu is open), or null.
         /// </summary>
         private static string GetSelectedFile()
         {
             ThreadHelper.ThrowIfNotOnUIThread();
+
+            var diskItems = DiskItemControllers.ContextItems;
+            if (diskItems.Count > 0)
+            {
+                return diskItems.Count == 1 && !diskItems[0].IsFolder && File.Exists(diskItems[0].FullPath)
+                    ? PathUtil.Normalize(diskItems[0].FullPath)
+                    : null;
+            }
 
             var selection = (IVsMonitorSelection)Package.GetGlobalService(typeof(SVsShellMonitorSelection));
             if (selection == null ||

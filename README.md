@@ -55,6 +55,14 @@ Both follow renames, like *Compare with Base Branch*.
 
 ![Compare with Last Commit shows only the uncommitted edit; Compare with Previous Commit shows what the last commit changed](https://raw.githubusercontent.com/Lompzx/FolderGitStatus/main/docs/images/compare-commits.gif)
 
+### Files on Disk
+
+The **Show Files on Disk** button on the Solution Explorer toolbar (also an option) adds a **Files on Disk** node under the solution with the folders and files of the repository that contains it (or of the solution's folder, outside a repository), as they are on disk. It shows what is in no project, such as `README.md`, `.github`, `docs` or build scripts, without switching to the folder view, colored like the rest of the tree.
+
+- Folders are read when expanded and follow files created, deleted or renamed on disk.
+- Double-click or Enter opens a file. The context menu has *Open*, *Open in File Explorer*, *Copy Full Path* and the *Compare with* commands.
+- Hidden items (such as `.vs`) and the `.git` folder are left out.
+
 ### Badges, staged changes and ignored files
 
 - **Badge**: shows a letter (`M`, `A`, `C`) or, for folders, the number of changed files after the name, so the status does not depend on the color alone.
@@ -69,6 +77,7 @@ Both follow renames, like *Compare with Base Branch*.
 ## Features
 
 - Optional branch mode: also shows, in a lighter tone, what the commits of the current branch changed compared to the base branch, with a toolbar button, a Solution Explorer filter and a *Compare with Base Branch* command.
+- Optional *Files on Disk* node under the solution, with the files and folders of the repository that are in no project, colored and kept in sync with the disk.
 - *Compare with Last Commit* (only the uncommitted changes) and *Compare with Previous Commit* (what the last commit changed) on the context menu of a file.
 - Optional badges (letter or file count), summary tooltip, italic for staged changes and dimmed ignored files.
 - Recursive propagation up to the root: physical folders, projects, solution folders (including `.slnx`) and the solution node.
@@ -103,6 +112,7 @@ Under **Tools > Options > Folder Git Status > General**:
 | Base branch | *(empty)* | Branch to compare with; empty detects it automatically. `git config foldergitstatus.baseBranch` takes precedence for a repository |
 | Git executable | `git` | Path to `git.exe` |
 | Git timeout (seconds) | 30 | A git command that takes longer is stopped |
+| Show files on disk | False | Adds the *Files on Disk* node under the solution |
 | Ignored folders | `bin;obj;.vs;node_modules` | Folders whose changes do not trigger a refresh |
 | Diagnostic log | False | Writes details to the Output window and to `%LOCALAPPDATA%\FolderGitStatus\log.txt` |
 
@@ -120,6 +130,7 @@ Visual Studio has no public API to decorate Solution Explorer items. The extensi
 
 - Items linked into a project from outside the project folder are not considered.
 - The *Compare with* commands are available on files of projects and solutions, not in *Open Folder* mode.
+- The *Files on Disk* items are not project items: they cannot be renamed, deleted, moved or dragged from Solution Explorer, they are not found by the Solution Explorer search, and Visual Studio's own commands (such as the Git context menu) do not apply to them.
 - The integration relies on the internal structure of Solution Explorer, which may change in future Visual Studio versions. If the colors stop showing, turn on *Diagnostic log* and open an issue with the log contents.
 
 ## Building
@@ -146,8 +157,9 @@ GitHub Actions builds the VSIX and runs the tests on every push; pushing a `v*` 
 ├── src/FolderGitStatus/        VSIX project
 │   ├── Git/                    git status, file watching and per-folder propagation
 │   ├── SolutionExplorer/       Solution Explorer tree discovery, painting, badges and the Branch Changes filter
+│   ├── FilesOnDisk/            the Files on Disk node (attached collection of files and folders, context menu)
 │   ├── Resources/              extension icon
-│   ├── Commands.cs             toolbar button and the Compare with commands
+│   ├── Commands.cs             toolbar buttons, the Compare with commands and the Files on Disk menu
 │   ├── FolderGitStatusPackage.cs
 │   ├── FolderGitStatusPackage.vsct
 │   ├── OptionsPage.cs

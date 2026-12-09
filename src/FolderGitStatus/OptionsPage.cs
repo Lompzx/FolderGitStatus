@@ -97,6 +97,13 @@ namespace FolderGitStatus
             "A repository can set its own with \"git config foldergitstatus.baseBranch <branch>\", which takes precedence.")]
         public string BaseBranch { get; set; } = "";
 
+        [Category("Files on Disk")]
+        [DisplayName("Show files on disk")]
+        [Description("Adds a \"Files on Disk\" node under the solution with the folders and files of the repository that contains it " +
+            "(or of the solution's folder), including those that are in no project, colored like the rest of the tree. " +
+            "Also available as a button on the Solution Explorer toolbar.")]
+        public bool ShowFilesOnDisk { get; set; }
+
         [Category("Advanced")]
         [DisplayName("Git executable")]
         [Description("Path to git.exe. Use just \"git\" if it is on the PATH.")]
